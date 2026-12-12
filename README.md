@@ -87,6 +87,12 @@ These are private tools my team uses every day, so there is nothing to click thr
   <img alt="114 repositories, 5,596 commits, 2,146 commits in the last 90 days, 47 repos shipped to in 90 days. Languages: Python 41.5%, TypeScript 30.9%, JavaScript 15.1%, HTML 7%, CSS 3.3%." src="assets/stats-light.svg" width="100%">
 </picture>
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/activity-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/activity-light.svg">
+  <img alt="Commits per week across all repos over the last 26 weeks, drawn like an audio waveform." src="assets/activity-light.svg" width="100%">
+</picture>
+
 ### `00:01:40:00` Toolkit
 
 <p>

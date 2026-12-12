@@ -102,7 +102,7 @@ def header(t, mode):
     p.append(f'<g class="fadeup"><text x="48" y="132" class="sans" font-size="60" font-weight="800" fill="{t["text"]}" letter-spacing="-1.5">Hi, I\'m TRB<tspan fill="{t["amber"]}">.</tspan></text></g>')
     p.append(f'<g class="fadeup" style="animation-delay:.25s"><text x="50" y="178" class="sans" font-size="21" fill="{t["muted"]}">I lead a video editing team and build the tools it runs on.</text></g>')
     p.append(f'<g class="fadeup" style="animation-delay:.5s"><text x="50" y="222" class="mono" font-size="15" fill="{t["amber"]}">&gt; now building:</text></g>')
-    words = ["footage search", "QC engines", "subtitle studios", "After Effects panels", "NAS pipelines"]
+    words = ["footage search", "scene clippers", "subtitle studios", "QC engines", "NAS pipelines"]
     for i, w in enumerate(words):
         p.append(f'<g class="word" style="animation-delay:{0.8 + i*3}s"><text x="196" y="222" class="mono" font-size="15" font-weight="700" fill="{t["text"]}">{escape(w)}<tspan class="cur" fill="{t["amber"]}"> _</tspan></text></g>')
 
@@ -119,7 +119,7 @@ def header(t, mode):
     # safe zones
     p.append(f'<rect x="{mx+16}" y="{my+9}" width="{mw-32}" height="{mh-18}" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-dasharray="4 4"/>')
     p.append(f'<rect x="{mx+32}" y="{my+18}" width="{mw-64}" height="{mh-36}" fill="none" stroke="#ffffff" stroke-opacity=".3" stroke-dasharray="2 5"/>')
-    subs = ["find the shot.", "cut it clean.", "check it twice.", "caption it.", "ship it."]
+    subs = ["find the shot.", "cut it clean.", "caption it.", "check it twice.", "ship it."]
     for i, s in enumerate(subs):
         p.append(f'<g class="word" style="animation-delay:{0.8 + i*3}s"><rect x="{mx+mw/2-len(s)*4.6-10}" y="{my+mh-42}" width="{len(s)*9.2+20}" height="24" rx="4" fill="#000" opacity=".55"/>'
                  f'<text x="{mx+mw/2}" y="{my+mh-25}" text-anchor="middle" class="sans" font-size="15" font-weight="600" fill="#fff">{s}</text></g>')
@@ -249,25 +249,74 @@ def stats(t, mode):
             f"<title>{escape(desc)}</title>{style}" + "".join(p) + "</svg>")
 
 
+# ---------------------------------------------------------------- activity
+import datetime, json
+WEEKS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "weekly.json")))
+END = datetime.date(2026, 12, 12)
+
+
+def activity(t, mode):
+    W, H = 900, 210
+    n = len(WEEKS)
+    x0, x1, cy, amp = 28, 872, 112, 62
+    pitch = (x1 - x0) / n
+    bw = pitch * 0.62
+    mx = max(WEEKS)
+    css = f""".sans{{font-family:{SANS}}} .mono{{font-family:{MONO}}}
+.bar{{transform-box:fill-box;transform-origin:center;transform:scaleY(0);animation:bar .7s cubic-bezier(.2,.7,.2,1) forwards}}
+@keyframes bar{{to{{transform:scaleY(1)}}}}
+.sweep{{animation:sweep 9s linear infinite}} @keyframes sweep{{from{{transform:translateX(0)}}to{{transform:translateX({x1-x0}px)}}}}
+.tag{{opacity:0;animation:tag .6s ease forwards 2.2s}} @keyframes tag{{to{{opacity:1}}}}
+"""
+    p = [f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="16" fill="{t["panel"]}" stroke="{t["line"]}"/>',
+         f'<defs><linearGradient id="wg" gradientUnits="userSpaceOnUse" x1="{x0}" y1="0" x2="{x1}" y2="0"><stop offset="0" stop-color="{t["cyan"]}"/><stop offset=".6" stop-color="{t["green"]}"/><stop offset="1" stop-color="{t["amber"]}"/></linearGradient></defs>',
+         f'<text x="{x0}" y="32" class="mono" font-size="12" fill="{t["muted"]}">COMMITS PER WEEK, LAST 26 WEEKS <tspan opacity=".7">(bar height on a square root scale)</tspan></text>',
+         f'<line x1="{x0}" y1="{cy}" x2="{x1}" y2="{cy}" stroke="{t["line"]}"/>']
+    for i, v in enumerate(WEEKS):
+        h = max(3, 2 * amp * (v / mx) ** 0.5)
+        x = x0 + i * pitch + (pitch - bw) / 2
+        p.append(f'<rect class="bar" style="animation-delay:{0.2 + i*0.05:.2f}s" x="{x:.1f}" y="{cy-h/2:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="{min(bw/2,5):.1f}" fill="url(#wg)" fill-opacity=".9"><title>{v} commits</title></rect>')
+    # month labels
+    start = END - datetime.timedelta(days=7 * n)
+    seen = set()
+    for i in range(n):
+        d = start + datetime.timedelta(days=7 * i + 3)
+        key = (d.year, d.month)
+        if key in seen:
+            continue
+        seen.add(key)
+        x = x0 + i * pitch + pitch / 2
+        p.append(f'<text x="{x:.1f}" y="{H-20}" text-anchor="middle" class="mono" font-size="11" fill="{t["muted"]}">{d.strftime("%b").upper()}</text>')
+    pk = WEEKS.index(mx)
+    px = x0 + pk * pitch + pitch / 2
+    p.append(f'<g class="tag"><text x="{px-14:.1f}" y="34" text-anchor="end" class="sans" font-size="13" font-weight="700" fill="{t["text"]}">{mx} commits <tspan font-weight="400" fill="{t["muted"]}">in the busiest week</tspan></text>'
+             f'<line x1="{px-8:.1f}" y1="30" x2="{px:.1f}" y2="{cy-amp-4:.1f}" stroke="{t["muted"]}" stroke-dasharray="2 3"/></g>')
+    p.append(f'<g class="sweep"><line x1="{x0}" y1="{cy-amp-10}" x2="{x0}" y2="{cy+amp+10}" stroke="{t["amber"]}" stroke-width="2" opacity=".8"/><rect x="{x0-14}" y="{cy-amp-10}" width="14" height="{2*amp+20}" fill="{t["amber"]}" opacity=".08"/></g>')
+    style = "<style>" + css + REDUCED + "</style>"
+    lab = f"Commits per week over the last 26 weeks, from {WEEKS[0]} to {WEEKS[-1]}, busiest week {mx} commits."
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{escape(lab)}">'
+            f"<title>{escape(lab)}</title>{style}" + "".join(p) + "</svg>")
+
+
 # ---------------------------------------------------------------- cards
 CARDS = [
     ("font-grab", "Font Grab", "adobe-font-extractor", "violet", "Python", "#3572A5",
-     "Type a font's name, get its .otf or .ttf. Finds the Adobe Fonts that Creative Cloud hides under numeric names, plus system fonts, and copies them out with readable names.",
+     "Type a font's name, get its .otf or .ttf. Finds Adobe Fonts hidden under numeric names plus system fonts, and copies them out with readable names.",
      "Python  /  zero dependencies  /  macOS + Windows"),
     ("bulk-rename", "Bulk Rename", "bulk-rename", "amber", "HTML", "#e34c26",
-     "Rename a whole folder of footage in the browser so Premiere Pro can relink it. Stackable rules, conflict checks and undo, in one HTML file with nothing uploaded.",
+     "Rename a whole folder of footage in the browser so Premiere Pro can relink it. Stackable rules, conflict checks and undo, all in one HTML file.",
      "HTML  /  vanilla JS  /  File System Access API"),
     ("jellyfin", "Jellyfin Frame Tools", "jellyfin-screenshot-frame-navigation", "cyan", "JavaScript", "#f1e05a",
-     "Full resolution frame grabs, frame by frame stepping and quality and size badges for the Jellyfin web player. Made for scrubbing footage for reference shots.",
+     "Full resolution frame grabs, frame by frame stepping and quality badges for the Jellyfin web player. Made for pulling reference shots.",
      "JavaScript  /  Python helper  /  ffmpeg"),
     ("orbwatch", "OrbWatch", "orbwatch", "green", "Swift", "#F05138",
-     "A native macOS dashboard that puts Docker and OrbStack containers and launchd services in one live table, with CPU, memory, network and sparklines.",
-     "Swift  /  SwiftUI  /  no Xcode project needed"),
+     "A native macOS dashboard that shows Docker containers and launchd services in one live table, with CPU, memory, network and sparklines.",
+     "Swift  /  SwiftUI  /  Command Line Tools build"),
     ("audio-swapper", "Audio Track Swapper", "video-audio-channel-changer", "pink", "Python", "#3572A5",
-     "Drag audio tracks like cards to reorder them or pick the default in multi-audio videos. Lossless stream copy, so a whole season is done in seconds.",
+     "Drag audio tracks like cards to reorder them or set the default in multi-audio videos. Lossless, so a whole season takes seconds.",
      "Python  /  PySide6  /  ffmpeg"),
     ("lauki", "Panchayat Lauki", "panchayat-lauki", "green", "HTML", "#e34c26",
-     "A face-filter browser game: open your mouth at the right moment to chop a bottle gourd into five pieces. Records vertical clips ready for Reels.",
+     "A face-filter browser game: open your mouth at the right moment to chop a bottle gourd into five. Records vertical clips for Reels.",
      "JavaScript  /  MediaPipe  /  Canvas  /  Workers"),
 ]
 
@@ -299,7 +348,9 @@ def card(t, mode, c, idx):
          f'<text x="24" y="66" class="mono" font-size="11.5" fill="{t["muted"]}">teeaarbee/{escape(repo)}</text>',
          f'<circle class="pulse" cx="{W-90}" cy="40" r="5" fill="{lcol}"/>',
          f'<text x="{W-80}" y="44.5" class="sans" font-size="12" fill="{t["muted"]}">{lang}</text>']
-    for i, line in enumerate(wrap(desc, 56)[:4]):
+    lines = wrap(desc, 54)
+    assert len(lines) <= 3, (title, lines)
+    for i, line in enumerate(lines):
         p.append(f'<text x="24" y="{94+i*19}" class="sans" font-size="13.2" fill="{t["text"]}" fill-opacity=".86">{escape(line)}</text>')
     p.append(f'<text x="24" y="{H-22}" class="mono" font-size="11.2" fill="{a}">{escape(stack)}</text>')
     p.append(f'<line x1="20" y1="{H-8}" x2="{W-20}" y2="{H-8}" stroke="{t["faint"]}" stroke-width="2" stroke-linecap="round"/>')
@@ -333,6 +384,7 @@ def footer(t, mode):
 for mode, t in THEMES.items():
     write(f"header-{mode}.svg", header(t, mode))
     write(f"stats-{mode}.svg", stats(t, mode))
+    write(f"activity-{mode}.svg", activity(t, mode))
     write(f"footer-{mode}.svg", footer(t, mode))
     for i, c in enumerate(CARDS):
         write(f"card-{c[0]}-{mode}.svg", card(t, mode, c, i))
