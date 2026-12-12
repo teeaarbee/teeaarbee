@@ -241,7 +241,7 @@ def stats(t, mode):
         label = f"{name} {pct}%"
         p.append(f'<circle cx="{lx+5}" cy="{by+38}" r="5" fill="{col}"/>'
                  f'<text x="{lx+16}" y="{by+42.5}" class="sans" font-size="13" fill="{t["text"]}">{name} <tspan fill="{t["muted"]}">{pct}%</tspan></text>')
-        lx += 22 + len(label) * 7.4 + 18
+        lx += 860 / len(LANGS)
     p.append(f'<text x="{W-20}" y="{H-14}" text-anchor="end" class="mono" font-size="11" fill="{t["muted"]}">snapshot 12 Dec 2026, private repos included, archived repos and forks left out</text>')
     style = "<style>" + "".join(css) + REDUCED + "</style>"
     desc = "114 repositories, 5,596 commits, 2,146 commits in the last 90 days, 47 repos shipped to in 90 days. Languages: Python 41.5%, TypeScript 30.9%, JavaScript 15.1%, HTML 7%, CSS 3.3%."
