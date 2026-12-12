@@ -10,7 +10,7 @@ import sys
 from xml.sax.saxutils import escape
 
 OUT = sys.argv[1]
-os.makedirs(OUT, exist_ok=True)
+os.makedirs(os.path.join(OUT, "cards"), exist_ok=True)
 
 SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Inter,Arial,sans-serif"
 MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'DejaVu Sans Mono',monospace"
@@ -387,5 +387,5 @@ for mode, t in THEMES.items():
     write(f"activity-{mode}.svg", activity(t, mode))
     write(f"footer-{mode}.svg", footer(t, mode))
     for i, c in enumerate(CARDS):
-        write(f"card-{c[0]}-{mode}.svg", card(t, mode, c, i))
+        write(f"cards/{c[0]}-{mode}.svg", card(t, mode, c, i))
 print("ok")
